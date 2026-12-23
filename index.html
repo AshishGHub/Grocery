@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Grocery order</title>
+<meta name="claude:search" content="A grocery order checklist for a kitchen. Tick items, adjust quantities and copy the order as text to send to a vendor. Green header, plain list grouped by category, with search.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--bg:#f6f8f4;--card:#fff;--ink:#17261c;--mute:#5d6b60;--line:#d9e0d6;--go:#1d6b42;--on:#fff;--hi:#e4f2e6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111a14;--card:#19241d;--ink:#e8efe9;--mute:#9cad9f;--line:#2e3d32;--go:#6fcf97;--on:#0d1b12;--hi:#203529;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#111a14;--card:#19241d;--ink:#e8efe9;--mute:#9cad9f;--line:#2e3d32;--go:#6fcf97;--on:#0d1b12;--hi:#203529;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px 14px 110px}h1{margin:0 0 10px;color:var(--go)}h2{font-size:1.05rem;margin:22px 0 6px}
+input,textarea,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px}
+.full{width:100%;margin-bottom:8px}
+.r{display:flex;align-items:center;gap:8px;padding:4px 8px;border-bottom:1px solid var(--line);background:var(--card)}
+.r.on{background:var(--hi)}.r label{flex:1;display:flex;gap:10px;align-items:center;padding:6px 0}
+.r [type=checkbox]{width:22px;height:22px;accent-color:var(--go);flex:none}.q{width:64px;text-align:right}.u{width:58px;color:var(--mute);font-size:.85rem}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center}
+button{cursor:pointer}#copy{background:var(--go);color:var(--on);border-color:var(--go);font-weight:700;flex:1;max-width:400px}
+</style></head><body><main>
+<h1>Grocery order</h1>
+<input id="s" class="full" type="search" placeholder="Search items">
+<div id="list"></div>
+<h2>Add something else</h2><div style="display:flex;gap:8px"><input id="new" style="flex:1;min-width:0" placeholder="Item and quantity"><button id="add">Add</button></div>
+<h2>Your order</h2><textarea id="out" class="full" rows="10" readonly placeholder="Tick items and they appear here."></textarea>
+</main><footer><button id="clear">Clear all</button><button id="copy">Copy order</button></footer>
+<script>
+const D=`Spices and seasoning
+Red colour,1,piece;Yellow colour,1,piece;Kitchen King,1,box;Kashmiri chilli,3,kg;Turmeric,3,kg;Shan meat masala,2,jar;Green cardamom,500,g;Black cardamom,500,g;Cloves,500,g;Cinnamon,500,g;Black peppercorns,500,g;Crushed black pepper,2,kg;Mace,500,g;Javitri,500,g;Fennel seeds,500,g;Cumin seeds,1,kg;Coriander seeds,1.5,kg;Coriander powder,2,kg;Chilli flakes,1,kg;Red Eye chilli powder,1,kg;Chunky Chat masala (3 pieces),1,box;Dry methi,1,box;Ajinomoto MSG,1,kg;Tata salt,10,kg
+Flour, lentils and dry goods
+Broken cashew,5,kg;Chana dal,3,kg;Black dal,5,kg;Red rajma,3,kg;Moong dal halwa,4,kg;Chickpeas (big size),10,kg;Chana (big piece),5,kg;Besan,5,kg;Plain flour,3,bag;Atta,2,bag;Baking powder,1,box;Sev,1,kg;Wagh Bakri tea,2,kg
+Sauces, pastes and oils
+Garlic paste,1,bucket;Ginger paste,1,bucket;Tomato puree,2,box;Tomato paste,1,box;Crushed tomato,1,box;Vindaloo paste,1,can;Dates and tamarind chutney,1,can;Panda oyster sauce,1,box;Small green sauce,4,bottle;Thai chilli sauce,3,L;Vinegar,5,L;Oil,20,L;Mustard oil,5,kg;Desi ghee,1,bucket
+Dairy, frozen and ready food
+Yoghurt,3,bucket;Cream,35,kg;Butter,3,kg;Cheese (for naan),1,box;Palak,1,box;Cut okra,1,box;Mango pulp,1,box;Fish,15,kg;Soya chaap (big box),1,box;Pani puri,4,kg;Garlic naan,2,kg;Samosa (25 per pack),100,piece;Gulab jamun (big pieces),1,bucket;Carrot halwa,8,kg
+Packaging and disposables
+500 ml round container with lid,1,box;7 x 9 inch small oval container,1,box;80 z round container,1,box;Round container V4/V6,1,box;Sugarcane snack box 9x6x3 (250/pack),1,box;4 compartment plate,1,box;Medium plastic lassi glass,1,box;Spoons,1,box;Forks,1,box;Uber bags,1,box
+Cleaning and supplies
+Gloves,1,box;Large gloves,1,box;Dishwasher liquid,1,can;Bleach,5,L;Paper towel,1,box;Chux blue wipes,1,box;Steel wool scourers,10,piece;Fuel,1,box`;
+const L=D.split('\n'),items=[];
+for(let i=0;i<L.length;i+=2)L[i+1].split(';').forEach(x=>{const [n,q,u]=x.split(',');items.push({c:L[i],n,q,u})});
+const K='order-v1',$=i=>document.getElementById(i);
+let st={sel:{},extra:[]};try{st=JSON.parse(localStorage.getItem(K))||st}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+function text(){const a=items.filter(i=>i.n in st.sel).map(i=>`- ${i.n}: ${st.sel[i.n]} ${i.u}`).concat(st.extra.map(e=>'- '+e));return a.length?'Order:\n'+a.join('\n'):''}
+function update(){const t=text(),n=t?t.split('\n').length-1:0;$('out').value=t;$('copy').textContent=n?`Copy order (${n})`:'Copy order';save()}
+function el(tag,props){return Object.assign(document.createElement(tag),props)}
+function draw(){const f=$('s').value.toLowerCase(),box=$('list');box.textContent='';let cat;
+items.filter(i=>i.n.toLowerCase().includes(f)).forEach(i=>{
+if(i.c!==cat){cat=i.c;box.append(el('h2',{textContent:cat}))}
+const on=i.n in st.sel,r=el('div',{className:'r'+(on?' on':'')}),l=el('label',{}),c=el('input',{type:'checkbox',checked:on}),q=el('input',{className:'q',inputMode:'decimal',value:on?st.sel[i.n]:i.q,ariaLabel:'Quantity of '+i.n});
+c.onchange=()=>{if(c.checked)st.sel[i.n]=q.value;else delete st.sel[i.n];r.classList.toggle('on',c.checked);update()};
+q.oninput=()=>{c.checked=true;c.onchange()};
+l.append(c,i.n);r.append(l,q,el('span',{className:'u',textContent:i.u}));box.append(r)})}
+$('s').oninput=draw;
+$('add').onclick=()=>{const v=$('new').value.trim();if(v){st.extra.push(v);$('new').value='';update()}};
+$('clear').onclick=()=>{const b=$('clear');if(b.textContent==='Clear all'){b.textContent='Tap to confirm';setTimeout(()=>b.textContent='Clear all',3000);return}st={sel:{},extra:[]};b.textContent='Clear all';draw();update()};
+$('copy').onclick=async()=>{const t=text(),b=$('copy');if(!t){b.textContent='Tick an item first';setTimeout(update,1500);return}
+let ok=true;try{await navigator.clipboard.writeText(t)}catch(e){$('out').select();ok=document.execCommand('copy')}
+b.textContent=ok?'Copied':'Copy the text in “Your order”';setTimeout(update,2000)};
+draw();update();
+</script></body></html>
